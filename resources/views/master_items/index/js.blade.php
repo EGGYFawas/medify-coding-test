@@ -3,15 +3,10 @@
 <script src="https://cdn.datatables.net/1.12.1/js/dataTables.bootstrap5.min.js"></script>
 
 <script>
-    var start_date = '';
-    var end_date = '';
-    var data_per_fetch = 500;
-    var data_fetched = 0;
-
     $(document).ready(function() {
         $('#table').DataTable({
             searching: false,
-            order: [[0, 'desc']],
+            order: [[1, 'desc']],
         });
         getData()
     });
@@ -21,13 +16,8 @@
     })
 
     function getData(){
-        
         $('#loading-filter').show();
         var dataTableObj = $('#table').DataTable();
-        var filter_kode = $('#filter-kode').val()
-        var filter_nama = $('#filter-nama').val()
-        var filter_harga_min = $('#filter-harga-min').val()
-        var filter_harga_max = $('#filter-harga-max').val()
         dataTableObj.clear().draw();
 
         $.ajax({
@@ -35,28 +25,32 @@
             dataType: 'json',
             tryCount: 0,
             retryLimit: 3,
-            data: 'kode=' + filter_kode + '&nama=' + filter_nama + '&hargamin=' + filter_harga_min + '&hargamax=' + filter_harga_max,
+            data: {
+                kode: $('#filter-kode').val(),
+                nama: $('#filter-nama').val(),
+                hargamin: $('#filter-harga-min').val(),
+                hargamax: $('#filter-harga-max').val()
+            },
             success: function(results) {
                 var data = results.data
 
                 $.each(data, function(index, item) {
-                    array_temp = [];
-                    var harga_jual = item.harga_beli + item.harga_beli * item.laba / 100;
-                    harga_jual = Math.round(harga_jual)
-                    var kode = item.kode;
+                    var fotoHtml = item.foto_url
+                        ? `<img src="${item.foto_url}" alt="Foto ${item.nama}" style="max-height: 48px;">`
+                        : '-';
+                    var viewHtml = `<a href="{{url('master-items/view/')}}/${item.kode}" class="btn btn-primary">View</a>`;
 
-                    var html = `<a href="{{url('master-items/view/')}}/` + kode + `" class="btn btn-primary">View</a>`
-
-                    $.each(item, function(obj_name, obj_value) {
-                        if (obj_name == 'laba') return false;
-                        array_temp.push(obj_value)
-                    })
-                    array_temp.push(harga_jual)
-                    array_temp.push(item.supplier)
-                    array_temp.push(html)
-
-
-                    dataTableObj.row.add(array_temp).draw(true);
+                    dataTableObj.row.add([
+                        fotoHtml,
+                        item.kode,
+                        item.nama,
+                        item.jenis,
+                        item.harga_beli,
+                        item.harga_jual,
+                        item.supplier,
+                        item.kategori || '-',
+                        viewHtml
+                    ]).draw(true);
                 });
                 $('#loading-filter').hide();
             },

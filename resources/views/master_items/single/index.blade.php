@@ -13,6 +13,17 @@
                 <div class="card-body">
                     <table>
                         <tr>
+                            <th>Foto</th>
+                            <td>:</td>
+                            <td>
+                                @if(!empty($data->foto))
+                                <img src="{{ $data->foto_url }}" alt="Foto {{ $data->nama }}" style="max-height: 160px;" class="img-thumbnail">
+                                @else
+                                -
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
                             <th>Nama</th>
                             <td>:</td>
                             <td>{{$data->nama}}</td>
@@ -30,7 +41,7 @@
                         <tr>
                             <th>Harga Jual</th>
                             <td>:</td>
-                            <td>{{$data->harga_beli + $data->harga_beli * $data->laba / 100 }}</td>
+                            <td>{{ $data->harga_jual }}</td>
                         </tr>
                         <tr>
                             <th>Supplier</th>
@@ -41,6 +52,11 @@
                             <th>Jenis</th>
                             <td>:</td>
                             <td>{{$data->jenis}}</td>
+                        </tr>
+                        <tr>
+                            <th>Kategori</th>
+                            <td>:</td>
+                            <td>{{ $data->kategoris->pluck('nama')->implode(', ') ?: '-' }}</td>
                         </tr>
                     </table>
                     <a class="btn btn-info" href="{{url('master-items/form/edit')}}/{{$data->id}}">Edit</a>
